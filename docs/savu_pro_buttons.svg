@@ -1,65 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="1000" height="620" fill="#ffffff"/>
-  <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="600" fill="#222">Savu Pro buttons (as seen from the driver's seat)</text>
-  <text x="500" y="76" text-anchor="middle" font-size="14" fill="#666">remapping buttons in Simucube Tuner doesn't move them. The names are one rig's own mapping: go by position.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="690" viewBox="0 0 1000 690" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="690" fill="#ffffff"/>
+  <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="600" fill="#222">Savu Pro buttons and dials (as seen from the driver's seat)</text>
   <text x="500" y="58" text-anchor="middle" font-size="14" fill="#666">Name used in the code, LED number and default colour. LED numbers are the lights' addresses, not button numbers:</text>
+  <text x="500" y="76" text-anchor="middle" font-size="14" fill="#666">remapping buttons in Simucube Tuner doesn't move them. The names are one rig's own mapping: go by position.</text>
 
-  <!-- wheel body -->
-  <path d="M150 120 Q450 80 750 120 L800 200 Q820 330 760 470 Q700 560 600 560 L300 560 Q200 560 140 470 Q80 330 100 200 Z" fill="#2b2b2e" stroke="#111" stroke-width="3"/>
-  <!-- grips -->
-  <path d="M100 200 Q60 330 140 470 L170 450 Q120 330 140 215 Z" fill="#1a1a1c"/>
-  <path d="M800 200 Q840 330 760 470 L730 450 Q780 330 760 215 Z" fill="#1a1a1c"/>
+  <g transform="translate(0,50)">
+  <!-- wheel: centre plate, upper wings, grips -->
+  <path d="M150 175 Q170 140 230 135 L330 160 Q500 150 670 160 L770 135 Q830 140 850 175 L870 230 Q880 260 860 280 L860 560 Q855 590 820 590 L180 590 Q145 590 140 560 L140 280 Q120 260 130 230 Z" fill="#2b2b2e" stroke="#111" stroke-width="3"/>
+  <path d="M140 280 L60 300 Q40 420 70 560 Q90 590 140 585 Z" fill="#1a1a1c" stroke="#111" stroke-width="2"/>
+  <path d="M860 280 L940 300 Q960 420 930 560 Q910 590 860 585 Z" fill="#1a1a1c" stroke="#111" stroke-width="2"/>
+  <path d="M170 182 L330 230 L330 250 L165 205 Z" fill="#202022"/>
+  <path d="M830 182 L670 230 L670 250 L835 205 Z" fill="#202022"/>
 
-  <!-- rotary dials: each has a ring of 4 LEDs (flags; the side rings also show the spotter) -->
+  <!-- rotary dials with light rings (4 LEDs each: flags; the upper two also show the spotter) -->
   <g>
-    <circle cx="330" cy="240" r="28" fill="#3a3a3e" stroke="#9a7bff" stroke-width="6"/>
-    <circle cx="570" cy="240" r="28" fill="#3a3a3e" stroke="#9a7bff" stroke-width="6"/>
-    <circle cx="450" cy="300" r="28" fill="#3a3a3e" stroke="#9a7bff" stroke-width="6"/>
-    <circle cx="330" cy="240" r="14" fill="#555" stroke="#222"/>
-    <circle cx="570" cy="240" r="14" fill="#555" stroke="#222"/>
-    <circle cx="450" cy="300" r="14" fill="#555" stroke="#222"/>
+    <circle cx="410" cy="260" r="30" fill="#3a3a3e" stroke="#9a7bff" stroke-width="6"/>
+    <circle cx="590" cy="260" r="30" fill="#3a3a3e" stroke="#9a7bff" stroke-width="6"/>
+    <circle cx="500" cy="420" r="30" fill="#3a3a3e" stroke="#9a7bff" stroke-width="6"/>
+    <circle cx="410" cy="260" r="15" fill="#555" stroke="#222"/>
+    <circle cx="590" cy="260" r="15" fill="#555" stroke="#222"/>
+    <circle cx="500" cy="420" r="15" fill="#555" stroke="#222"/>
   </g>
   <g font-size="13" fill="#ddd" text-anchor="middle">
-    <text x="330" y="288" font-weight="600">left dial</text><text x="330" y="303" font-size="11" fill="#aaa">ring 36–39</text>
-    <text x="570" y="288" font-weight="600">right dial</text><text x="570" y="303" font-size="11" fill="#aaa">ring 40, 41, 43, 44</text>
-    <text x="450" y="348" font-weight="600">centre dial</text><text x="450" y="363" font-size="11" fill="#aaa">ring 32–35</text>
-  </g>
-  <!-- top-left cluster, outer to inner -->
-  <g font-size="13" font-weight="600" text-anchor="middle">
-    <rect x="160" y="215" width="46" height="34" rx="8" fill="#ffffff" stroke="#000"/>
-    <rect x="160" y="262" width="46" height="34" rx="8" fill="#00dcff" stroke="#000"/>
-    <rect x="160" y="309" width="46" height="34" rx="8" fill="#00ff60" stroke="#000"/>
-    <rect x="694" y="215" width="46" height="34" rx="8" fill="#ff0000" stroke="#000"/>
-    <rect x="694" y="262" width="46" height="34" rx="8" fill="#ff6400" stroke="#000"/>
-    <rect x="694" y="309" width="46" height="34" rx="8" fill="#ff6400" stroke="#000"/>
-    <text x="183" y="237" font-size="11" fill="#000">LED 24</text><text x="183" y="284" font-size="11" fill="#000">LED 25</text><text x="183" y="331" font-size="11" fill="#000">LED 26</text>
-    <text x="717" y="237" font-size="11" fill="#fff">LED 23</text><text x="717" y="284" font-size="11" fill="#000">LED 22</text><text x="717" y="331" font-size="11" fill="#000">LED 21</text>
-  </g>
-  <g font-size="14" fill="#222">
-    <text x="20" y="237">headlight</text><text x="20" y="284">wing</text><text x="20" y="331">third</text>
-    <text x="850" y="237" font-weight="700">PIT (limiter)</text><text x="850" y="252" font-size="12" fill="#666">flashes red when on</text>
-    <text x="850" y="284">mic</text><text x="850" y="331">radio</text>
-  </g>
-  <g stroke="#888" stroke-width="1">
-    <line x1="88" y1="232" x2="158" y2="232"/><line x1="58" y1="279" x2="158" y2="279"/><line x1="62" y1="326" x2="158" y2="326"/>
-    <line x1="742" y1="232" x2="845" y2="232"/><line x1="742" y1="279" x2="845" y2="279"/><line x1="742" y1="326" x2="845" y2="326"/>
+    <text x="410" y="310" font-weight="600">left dial</text><text x="410" y="325" font-size="11" fill="#aaa">ring LEDs 36–39</text>
+    <text x="590" y="310" font-weight="600">right dial</text><text x="590" y="325" font-size="11" fill="#aaa">ring LEDs 40, 41, 43, 44</text>
+    <text x="500" y="470" font-weight="600">centre dial</text><text x="500" y="485" font-size="11" fill="#aaa">ring LEDs 32–35</text>
   </g>
 
-  <!-- lower buttons -->
-  <g font-size="13" font-weight="600" text-anchor="middle">
-    <rect x="250" y="380" width="62" height="40" rx="9" fill="#0060ff" stroke="#000"/>
-    <rect x="320" y="440" width="62" height="40" rx="9" fill="#ffb000" stroke="#000"/>
-    <rect x="390" y="490" width="56" height="40" rx="9" fill="#a000ff" stroke="#000"/>
-    <rect x="454" y="490" width="56" height="40" rx="9" fill="#a000ff" stroke="#000"/>
-    <rect x="518" y="440" width="62" height="40" rx="9" fill="#00ffc0" stroke="#000"/>
-    <rect x="588" y="380" width="62" height="40" rx="9" fill="#0060ff" stroke="#000"/>
-    <text x="281" y="398" fill="#fff">−</text><text x="281" y="413" font-size="11" fill="#fff">LED 27</text>
-    <text x="351" y="458" fill="#000">reset</text><text x="351" y="473" font-size="11" fill="#000">LED 28</text>
-    <text x="418" y="508" fill="#fff">2</text><text x="418" y="523" font-size="11" fill="#fff">LED 29</text>
-    <text x="482" y="508" fill="#fff">1</text><text x="482" y="523" font-size="11" fill="#fff">LED 31</text>
-    <text x="549" y="458" fill="#000">swap</text><text x="549" y="473" font-size="11" fill="#000">LED 30</text>
-    <text x="619" y="398" fill="#fff">+</text><text x="619" y="413" font-size="11" fill="#fff">LED 42</text>
+  <!-- rotary switches (no lights), for orientation -->
+  <g fill="#1c1c1e" stroke="#555" stroke-width="2">
+    <circle cx="420" cy="535" r="24"/><circle cx="580" cy="535" r="24"/>
+  </g>
+  <g font-size="10" fill="#888" text-anchor="middle"><text x="420" y="575">switch (no light)</text><text x="580" y="575">switch (no light)</text></g>
+
+  <!-- buttons: circle in its default colour, name + LED number -->
+  <g stroke="#000" stroke-width="1.5">
+    <!-- upper-left wing, outer to inner -->
+    <circle cx="200" cy="185" r="25" fill="#ffffff"/>
+    <circle cx="260" cy="203" r="25" fill="#00dcff"/>
+    <circle cx="320" cy="221" r="25" fill="#00ff60"/>
+    <!-- upper-right wing, outer to inner -->
+    <circle cx="800" cy="185" r="25" fill="#ff0000"/>
+    <circle cx="740" cy="203" r="25" fill="#ff6400"/>
+    <circle cx="680" cy="221" r="25" fill="#ff6400"/>
+    <!-- lower-left panel -->
+    <circle cx="300" cy="370" r="27" fill="#0060ff"/>
+    <circle cx="345" cy="425" r="27" fill="#a000ff"/>
+    <circle cx="300" cy="480" r="27" fill="#a000ff"/>
+    <!-- lower-right panel -->
+    <circle cx="700" cy="370" r="27" fill="#0060ff"/>
+    <circle cx="655" cy="425" r="27" fill="#00ffc0"/>
+    <circle cx="700" cy="480" r="27" fill="#ffb000"/>
+  </g>
+  <g font-size="10" font-weight="600" text-anchor="middle">
+    <text x="200" y="189" fill="#000">LED 24</text>
+    <text x="260" y="207" fill="#000">LED 25</text>
+    <text x="320" y="225" fill="#000">LED 26</text>
+    <text x="800" y="189" fill="#fff">LED 23</text>
+    <text x="740" y="207" fill="#000">LED 22</text>
+    <text x="680" y="225" fill="#000">LED 21</text>
+  </g>
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <text x="300" y="370" fill="#fff">−</text><text x="300" y="385" font-size="10" fill="#fff">LED 27</text>
+    <text x="345" y="425" fill="#fff">2</text><text x="345" y="440" font-size="10" fill="#fff">LED 29</text>
+    <text x="300" y="480" fill="#fff">1</text><text x="300" y="495" font-size="10" fill="#fff">LED 31</text>
+    <text x="700" y="370" fill="#fff">+</text><text x="700" y="385" font-size="10" fill="#fff">LED 42</text>
+    <text x="655" y="425" fill="#000">swap</text><text x="655" y="440" font-size="10" fill="#000">LED 30</text>
+    <text x="700" y="480" fill="#000">reset</text><text x="700" y="495" font-size="10" fill="#000">LED 28</text>
   </g>
 
-  <text x="500" y="595" text-anchor="middle" font-size="13" fill="#666">Colours: WheelLayout.SavuPro in src/SavuRenderer.cs (ButtonColours, same order as Buttons)</text>
+  </g>
+  <g stroke="#999" stroke-width="1">
+    <line x1="200" y1="138" x2="200" y2="208"/><line x1="260" y1="113" x2="260" y2="226"/><line x1="320" y1="138" x2="320" y2="244"/>
+    <line x1="800" y1="138" x2="800" y2="208"/><line x1="740" y1="113" x2="740" y2="226"/><line x1="680" y1="138" x2="680" y2="244"/>
+  </g>
+  <g font-size="14" fill="#222" text-anchor="middle">
+    <text x="200" y="133">headlight</text><text x="260" y="108">wing</text><text x="320" y="133">third</text>
+    <text x="800" y="133" font-weight="700">PIT (limiter)</text><text x="800" y="108" font-size="11" fill="#666">flashes red when on</text>
+    <text x="740" y="108" dx="-28">mic</text><text x="680" y="133">radio</text>
+  </g>  <text x="500" y="670" text-anchor="middle" font-size="13" fill="#666">Colours: WheelLayout.SavuPro in src/SavuRenderer.cs (ButtonColours, same order as Buttons)</text>
 </svg>
