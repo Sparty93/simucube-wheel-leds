@@ -80,9 +80,10 @@ to let an AI coding assistant do it. The repo includes instructions written for 
   change (find the right place, edit, build, demo on the wheel, install).
 - `AGENTS.md`: points other AI tools at the same instructions.
 
-**Which button is which** on the Savu Pro: the button names in the code are one rig's own mapping, so
-go by position. LED numbers are the lights' addresses, not button numbers, and remapping buttons in
-Simucube Tuner doesn't change them. (The Valo GT-23 has only rev lights and side LEDs.)
+**Which button is which** on the Savu Pro: buttons are identified by position and LED number, since
+everyone maps them to their own functions. LED numbers are the lights' addresses, not button numbers,
+and remapping buttons in Simucube Tuner doesn't change them. (The Valo GT-23 has only rev lights and
+side LEDs.)
 
 ![Savu Pro buttons, dials and their LED numbers](docs/savu_pro_buttons.svg)
 
@@ -91,7 +92,7 @@ Simucube Tuner doesn't change them. (The Valo GT-23 has only rev lights and side
 1. Get the repository with `git clone` (so your changes are tracked), or use the downloaded folder.
 2. Open a terminal in the folder and run `claude`. It reads `CLAUDE.md` and finds the skill by itself.
 3. Ask for what you want in plain words, mentioning your wheel. For example:
-   - *"On my Savu Pro, make the radio button purple and the pit button white."*
+   - *"On my Savu Pro, make the inner button on the upper-right wing purple and the bottom-left button white."*
    - *"Make the idle glow dimmer, about half as bright."*
    - *"Flash the encoder rings blue when I get a blue flag, instead of solid."*
    - *"Make the rev lights fill from left to right instead of from both ends."*

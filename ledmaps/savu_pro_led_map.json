@@ -3,6 +3,7 @@
   "scApi": { "productId": "savu_pro", "productName": "Savu Pro", "ledCount": 45, "hasScreen": false },
   "verifiedOn": "2026-11-14",
   "method": "LEDs lit by index through SC-API (ScapLedTest.exe) and checked against photos of the wheel",
+  "diagram": "docs/savu_pro_buttons.svg",
   "revLights": {
     "order": "left wing (bottom to top), top bar (left to right), right wing (top to bottom)",
     "leftWing": [0, 1, 2],
@@ -10,18 +11,10 @@
     "rightWing": [18, 19, 20]
   },
   "buttons": {
-    "headlight": 24,
-    "wing": 25,
-    "topLeftThird": 26,
-    "radio": 21,
-    "mic": 22,
-    "pit": 23,
-    "minus": 27,
-    "reset": 28,
-    "two": 29,
-    "swap": 30,
-    "one": 31,
-    "plus": 42
+    "upperLeftWing_outerToInner": [24, 25, 26],
+    "upperRightWing_outerToInner": [23, 22, 21],
+    "lowerLeftPanel_topToBottom": [27, 28, 31],
+    "lowerRightPanel_topToBottom": [42, 30, 29]
   },
   "encoderRings": {
     "topLeft": [36, 37, 38, 39],
@@ -29,8 +22,7 @@
     "centre": [32, 33, 34, 35]
   },
   "notes": [
-    "The order of the LEDs within each 4-LED encoder ring is not mapped yet.",
-    "Top-left cluster, outer to inner: headlight (24), wing (25), third button (26).",
-    "Top-right cluster, outer to inner: PIT (23), mic (22), radio (21)."
+    "Buttons are identified by position and LED number only; what each button does depends on the user's own mapping.",
+    "The order of the LEDs within each 4-LED encoder ring is not mapped yet."
   ]
 }

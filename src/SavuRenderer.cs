@@ -84,14 +84,16 @@ namespace SavuLeds
 			GroupLeft = new[] { 36, 37, 38, 39 },     // top-left encoder ring
 			GroupRight = new[] { 40, 41, 43, 44 },    // top-right encoder ring
 			GroupCentre = new[] { 32, 33, 34, 35 },   // centre encoder ring
-			//          headlight wing third radio mic  PIT minus reset two swap one plus
+			// Button LEDs by position (docs/savu_pro_buttons.svg); ButtonColours is in the same order as Buttons.
+			//   upper-left wing, outer -> inner: 24 25 26     upper-right wing, inner -> outer: 21 22 23
+			//   lower-left panel, top -> bottom: 27 28 31     lower-right panel, top -> bottom: 42 30 29
 			Buttons = new[] { 24, 25, 26, 21, 22, 23, 27, 28, 29, 30, 31, 42 },
 			ButtonColours = new[]
 			{
 				Rgb.Hex(0xFFFFFF), Rgb.Hex(0x00DCFF), Rgb.Hex(0x00FF60), Rgb.Hex(0xFF6400), Rgb.Hex(0xFF6400), Rgb.Hex(0xFF0000),
 				Rgb.Hex(0x0060FF), Rgb.Hex(0xFFB000), Rgb.Hex(0xA000FF), Rgb.Hex(0x00FFC0), Rgb.Hex(0xA000FF), Rgb.Hex(0x0060FF),
 			},
-			PitButton = 23,
+			PitButton = 23,                           // upper-right wing, outer: flashes with the pit limiter
 		};
 
 		public static readonly WheelLayout ValoGt23 = new WheelLayout

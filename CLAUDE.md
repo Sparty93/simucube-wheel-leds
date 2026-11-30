@@ -36,7 +36,7 @@ does from a user's point of view; this file is about changing it.
 | `src/AsusAura.cs` | Idle glow: built-in animated lime/cyan wave, or a mirror of ASUS Armoury Crate's Aura effect if installed. Namespace `AuraFxEngine`. |
 | `src/SavuDemo.cs` | `-Demo`: runs every effect on the attached wheel with fake data (SimHub must be closed). |
 | `ledmaps/*.json` | Verified LED index maps for both wheels (documentation; the code's source of truth is `WheelLayout`). |
-| `docs/savu_pro_buttons.svg` | Diagram of the Savu Pro's buttons and dials by position, with each one's name in the code, LED number and colour. Use it to turn "the top-right button" into a name/LED. Update it when button names, LEDs or colours change. |
+| `docs/savu_pro_buttons.svg` | Diagram of the Savu Pro's buttons and dials by position, with each one's LED number and default colour. Use it to turn "the top-right button" into an LED number. Buttons are deliberately unnamed (users map them differently). Update it when LEDs or colours change. |
 | `tools/ScapLedTest.cs` | Command-line LED mapper: light LEDs by index, ranges, palettes. Usage at the top of the file. |
 | `build_install.ps1` | Builds plugin + demo; installs into SimHub (`-BuildOnly`, `-Demo`, `-SimHub <folder>`). |
 
