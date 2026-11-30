@@ -43,14 +43,14 @@
     <circle cx="800" cy="185" r="25" fill="#ff0000"/>
     <circle cx="740" cy="203" r="25" fill="#ff6400"/>
     <circle cx="680" cy="221" r="25" fill="#ff6400"/>
-    <!-- lower-left panel -->
+    <!-- lower-left panel: minus, reset, one (top to bottom) -->
     <circle cx="300" cy="370" r="27" fill="#0060ff"/>
-    <circle cx="345" cy="425" r="27" fill="#a000ff"/>
+    <circle cx="345" cy="425" r="27" fill="#ffb000"/>
     <circle cx="300" cy="480" r="27" fill="#a000ff"/>
-    <!-- lower-right panel -->
+    <!-- lower-right panel: plus, swap, two (top to bottom) -->
     <circle cx="700" cy="370" r="27" fill="#0060ff"/>
     <circle cx="655" cy="425" r="27" fill="#00ffc0"/>
-    <circle cx="700" cy="480" r="27" fill="#ffb000"/>
+    <circle cx="700" cy="480" r="27" fill="#a000ff"/>
   </g>
   <g font-size="10" font-weight="600" text-anchor="middle">
     <text x="200" y="189" fill="#000">LED 24</text>
@@ -62,11 +62,11 @@
   </g>
   <g font-size="14" font-weight="700" text-anchor="middle">
     <text x="300" y="370" fill="#fff">−</text><text x="300" y="385" font-size="10" fill="#fff">LED 27</text>
-    <text x="345" y="425" fill="#fff">2</text><text x="345" y="440" font-size="10" fill="#fff">LED 29</text>
+    <text x="345" y="425" fill="#000">reset</text><text x="345" y="440" font-size="10" fill="#000">LED 28</text>
     <text x="300" y="480" fill="#fff">1</text><text x="300" y="495" font-size="10" fill="#fff">LED 31</text>
     <text x="700" y="370" fill="#fff">+</text><text x="700" y="385" font-size="10" fill="#fff">LED 42</text>
     <text x="655" y="425" fill="#000">swap</text><text x="655" y="440" font-size="10" fill="#000">LED 30</text>
-    <text x="700" y="480" fill="#000">reset</text><text x="700" y="495" font-size="10" fill="#000">LED 28</text>
+    <text x="700" y="480" fill="#fff">2</text><text x="700" y="495" font-size="10" fill="#fff">LED 29</text>
   </g>
 
   </g>
