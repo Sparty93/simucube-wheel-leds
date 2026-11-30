@@ -1,0 +1,13 @@
+{
+  "device": "Simucube Valo GT-23",
+  "scApi": { "productId": "valo_gt-23", "productName": "Valo GT-23", "ledCount": 18, "hasScreen": false },
+  "verifiedOn": "2026-11-15",
+  "method": "LEDs lit by index through SC-API (ScapLedTest.exe) and checked against photos and the user's description",
+  "topBar": { "leds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "order": "left to right" },
+  "leftSide": { "leds": [12, 13, 14], "order": "bottom to top" },
+  "rightSide": { "leds": [15, 16, 17], "order": "top to bottom" },
+  "notes": [
+    "No button LEDs and no screen reported through SC-API.",
+    "Continuous order around the wheel (left bottom -> top bar -> right bottom): 12, 13, 14, 0..11, 15, 16, 17."
+  ]
+}

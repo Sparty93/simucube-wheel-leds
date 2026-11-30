@@ -1,0 +1,36 @@
+{
+  "device": "Simucube Savu Pro",
+  "scApi": { "productId": "savu_pro", "productName": "Savu Pro", "ledCount": 45, "hasScreen": false },
+  "verifiedOn": "2026-11-14",
+  "method": "LEDs lit by index through SC-API (ScapLedTest.exe) and checked against photos of the wheel",
+  "revLights": {
+    "order": "left wing (bottom to top), top bar (left to right), right wing (top to bottom)",
+    "leftWing": [0, 1, 2],
+    "topBar": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+    "rightWing": [18, 19, 20]
+  },
+  "buttons": {
+    "headlight": 24,
+    "wing": 25,
+    "topLeftThird": 26,
+    "radio": 21,
+    "mic": 22,
+    "pit": 23,
+    "minus": 27,
+    "reset": 28,
+    "two": 29,
+    "swap": 30,
+    "one": 31,
+    "plus": 42
+  },
+  "encoderRings": {
+    "topLeft": [36, 37, 38, 39],
+    "topRight": [40, 41, 43, 44],
+    "centre": [32, 33, 34, 35]
+  },
+  "notes": [
+    "The order of the LEDs within each 4-LED encoder ring is not mapped yet.",
+    "Top-left cluster, outer to inner: headlight (24), wing (25), third button (26).",
+    "Top-right cluster, outer to inner: PIT (23), mic (22), radio (21)."
+  ]
+}
