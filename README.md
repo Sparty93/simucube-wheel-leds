@@ -69,6 +69,37 @@ The LED colours follow a default pattern (filling from both ends to the centre, 
 red, flashing at the shift point). To get each car's real dash pattern and shift points for other
 games, you can add an open data source: see [DATA-PROVIDERS.md](DATA-PROVIDERS.md).
 
+## Change the lighting effects
+
+Colours and effects (button colours, rev-light colours, flag and spotter effects, brightness, the idle
+glow) are set in the code, so changing them means a small code edit and a rebuild. The easiest way is
+to let an AI coding assistant do it. The repo includes instructions written for one:
+
+- `CLAUDE.md`: how the plugin works, the rules (old C# version, 32-bit, ...), how to build and test.
+- `.claude/skills/change-wheel-lights/SKILL.md`: a step-by-step procedure for exactly this kind of
+  change (find the right place, edit, build, demo on the wheel, install).
+- `AGENTS.md`: points other AI tools at the same instructions.
+
+**With Claude Code** ([claude.com/claude-code](https://claude.com/claude-code)):
+
+1. Get the repository with `git clone` (so your changes are tracked), or use the downloaded folder.
+2. Open a terminal in the folder and run `claude`. It reads `CLAUDE.md` and finds the skill by itself.
+3. Ask for what you want in plain words, mentioning your wheel. For example:
+   - *"On my Savu Pro, make the radio button purple and the pit button white."*
+   - *"Make the idle glow dimmer, about half as bright."*
+   - *"Flash the encoder rings blue when I get a blue flag, instead of solid."*
+   - *"Make the rev lights fill from left to right instead of from both ends."*
+   - *"Turn the idle glow off; just show the button colours."*
+   - *"I have a Valo GT-23: make its side LEDs show the spotter in red instead of amber."*
+4. It edits the code and builds. To see the change on the wheel or install it, it'll ask you to close
+   SimHub first, then run the demo and install for you.
+
+**With another AI assistant** (Codex, Cursor, Copilot, ...): open the folder in it and start with
+*"Read AGENTS.md and CLAUDE.md, then ..."* followed by your request. Without one, the same files tell you
+where each colour lives (`src/SavuRenderer.cs` for most of them); edit, then run `build_install.ps1`.
+
+If you make something others might like (a nice effect, another wheel), a pull request is welcome.
+
 ## Good to know
 
 - **Swapping wheels**: the plugin notices and reconnects by itself. After a swap it restarts

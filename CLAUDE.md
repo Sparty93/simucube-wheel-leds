@@ -58,6 +58,10 @@ powershell -ExecutionPolicy Bypass -File .\build_install.ps1              # inst
 
 ## Recipes
 
+For any change to what the lights show, follow the skill `.claude/skills/change-wheel-lights/SKILL.md`
+(pin down the request, find the code, edit, build, demo, install, report). The recipes below are the
+common cases.
+
 ### Change a button colour or brightness
 `src/SavuRenderer.cs`, `WheelLayout.SavuPro`: `Buttons` (LED indices) and `ButtonColours` (same order,
 `Rgb.Hex(0xRRGGBB)`). Idle dimming: `WheelRenderer.IdleButtonBrightness`, `GroupDimBrightness`.
