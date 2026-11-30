@@ -14,6 +14,9 @@ Restate it in one line with the exact lights and colours, and ask only if it's g
 - **Which wheel**: Savu Pro, Valo GT-23, or both (they have different layouts).
 - **Which lights**: rev lights, a named button (Savu Pro: headlight, wing, third, radio, mic, pit,
   minus, reset, two, swap, one, plus), encoder rings / side LEDs (flags + spotter groups), idle glow.
+  Users usually describe a button by position ("top right") or by what it does in their own mapping:
+  use `docs/savu_pro_buttons.svg` (positions -> name, LED number) and confirm with the user if unsure.
+  LED numbers are not button numbers; remapping buttons in Tuner doesn't change them.
 - **When**: always, in game only, idle only, on a flag / spotter / pit event.
 - **Colour**: as hex `#RRGGBB`; translate names ("purple" -> `#A000FF`) and say which you picked.
 

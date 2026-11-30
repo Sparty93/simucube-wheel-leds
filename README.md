@@ -80,6 +80,12 @@ to let an AI coding assistant do it. The repo includes instructions written for 
   change (find the right place, edit, build, demo on the wheel, install).
 - `AGENTS.md`: points other AI tools at the same instructions.
 
+**Which button is which** on the Savu Pro: the button names in the code are one rig's own mapping, so
+go by position. LED numbers are the lights' addresses, not button numbers, and remapping buttons in
+Simucube Tuner doesn't change them. (The Valo GT-23 has only rev lights and side LEDs.)
+
+![Savu Pro buttons, dials and their LED numbers](docs/savu_pro_buttons.svg)
+
 **With Claude Code** ([claude.com/claude-code](https://claude.com/claude-code)):
 
 1. Get the repository with `git clone` (so your changes are tracked), or use the downloaded folder.
