@@ -235,7 +235,18 @@ namespace SavuLeds
 		bool lastEngine = true;          // no animation if the engine is already running when we start
 		double startAt = double.MinValue;
 
-		static Rgb AuraAt(byte[] rgb, int i) { return new Rgb(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]); }
+		// Aura's dim colours (Starry Night's purple background, 76/255) look fine on the PC's fans but
+		// barely light the wheel's LEDs (seen 2026-12-12): lift the low end, full brightness unchanged.
+		static Rgb AuraAt(byte[] rgb, int i) { return new Rgb(Lift(rgb[i * 3]), Lift(rgb[i * 3 + 1]), Lift(rgb[i * 3 + 2])); }
+
+		static readonly byte[] LiftTable = BuildLift();
+		static byte[] BuildLift()
+		{
+			var t = new byte[256];
+			for (int v = 0; v < 256; v++) t[v] = (byte)Math.Round(255 * Math.Sqrt(v / 255.0));
+			return t;
+		}
+		static byte Lift(byte v) { return LiftTable[v]; }
 
 		static Rgb AuraAtFraction(byte[] rgb, double f)
 		{

@@ -51,8 +51,10 @@ namespace AuraFxEngine
 
 		readonly string path;
 		DateTime loadedStamp = DateTime.MinValue;
-		Channel[] channels = DefaultChannels(); // HUE, SAT, LIGHT, ALPHA (null = unbound)
-		double[] init = { 0, 1, 0.5, 1 };
+		// One layer per queued Aura effect, bottom first. Effects like "Starry Night" are a background
+		// layer plus a twinkling layer blended over it by its ALPHA wave; merging them into one set of
+		// waves (as this did until 2026-12-12) made the whole wheel flash in one colour.
+		Layer[] layers = { new Layer { Channels = DefaultChannels(), Init = new double[] { 0, 1, 0.5, 1 } } };
 
 		public int Version { get; private set; }
 		public string Source { get; private set; }
@@ -62,7 +64,8 @@ namespace AuraFxEngine
 		{
 			get
 			{
-				foreach (var c in channels) if (c != null && c.Animated) return true;
+				foreach (var layer in layers)
+					foreach (var c in layer.Channels) if (c != null && c.Animated) return true;
 				return false;
 			}
 		}
@@ -96,20 +99,54 @@ namespace AuraFxEngine
 		// Renders n LEDs at time t (seconds) into rgb (3 bytes per LED), scaled by brightness.
 		public void Render(int n, double t, double brightness, byte[] rgb)
 		{
-			var ch = channels;
+			var ls = layers;
 			for (int i = 0; i < n; i++)
 			{
-				double x = n > 1 ? (double)i / n : 0; // 0..1 along the device
-				double h = ch[0] != null ? ch[0].Value(x, t) : init[0];
-				double s = ch[1] != null ? ch[1].Value(x, t) : init[1];
-				double l = ch[2] != null ? ch[2].Value(x, t) : init[2];
-				double a = ch[3] != null ? ch[3].Value(x, t) : init[3];
-				double r, g, b;
-				Hsl(h, s, l, out r, out g, out b);
-				double k = a * brightness * 255;
-				rgb[i * 3] = Clamp(r * k);
-				rgb[i * 3 + 1] = Clamp(g * k);
-				rgb[i * 3 + 2] = Clamp(b * k);
+				double pos = n > 1 ? (double)i / n : 0; // 0..1 along the device
+				double outR = 0, outG = 0, outB = 0;
+				for (int li = 0; li < ls.Length; li++)
+				{
+					var layer = ls[li];
+					// Per-LED random number, different per layer: "shuffle" scatters the LEDs, a "Random"
+					// phase gives each LED its own point in the wave (each star twinkles on its own).
+					double rnd = LedRandom(i, li);
+					double x = layer.Shuffle ? rnd : pos;
+					var ch = layer.Channels;
+					var init = layer.Init;
+					double h = ch[0] != null ? ch[0].Value(x, t, rnd) : init[0];
+					double s = ch[1] != null ? ch[1].Value(x, t, rnd) : init[1];
+					double l = ch[2] != null ? ch[2].Value(x, t, rnd) : init[2];
+					double a = ch[3] != null ? ch[3].Value(x, t, rnd) : init[3];
+					a = Math.Max(0, Math.Min(1, a));
+					double r, g, b;
+					Hsl(h, s, l, out r, out g, out b);
+					outR = outR * (1 - a) + r * a;
+					outG = outG * (1 - a) + g * a;
+					outB = outB * (1 - a) + b * a;
+				}
+				double k = brightness * 255;
+				rgb[i * 3] = Clamp(outR * k);
+				rgb[i * 3 + 1] = Clamp(outG * k);
+				rgb[i * 3 + 2] = Clamp(outB * k);
+			}
+		}
+
+		sealed class Layer
+		{
+			public Channel[] Channels; // HUE, SAT, LIGHT, ALPHA (null = unbound, use Init)
+			public double[] Init;
+			public bool Shuffle;
+		}
+
+		// Fixed pseudo-random 0..1 per (LED, layer). An integer mix: the sine hash gave several LEDs
+		// nearly the same value, so they twinkled together.
+		static double LedRandom(int led, int layer)
+		{
+			unchecked
+			{
+				uint h = (uint)led * 0x9E3779B1u ^ (uint)(layer + 1) * 0x85EBCA77u;
+				h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; h ^= h >> 16;
+				return h / 4294967296.0;
 			}
 		}
 
@@ -160,34 +197,42 @@ namespace AuraFxEngine
 				effectViewport[key] = Text(q, "viewport");
 				queue.Add(new KeyValuePair<string, int>(key, (int)Num(q, "layer", 0)));
 			}
-			queue.Sort((a, b) => a.Value.CompareTo(b.Value)); // lower layers first
+			// Lower layers first, file order within a layer (List.Sort isn't stable, and Starry Night
+			// has background and stars both on layer 0: swapped, the background hid the stars).
+			var order = new Dictionary<string, int>();
+			for (int i = 0; i < queue.Count; i++) order[queue[i].Key] = i;
+			queue.Sort((a, b) => a.Value != b.Value ? a.Value.CompareTo(b.Value) : order[a.Key].CompareTo(order[b.Key]));
 
 			var effects = new Dictionary<string, XmlElement>();
 			foreach (XmlElement e in root.SelectNodes("effectList/effect")) effects[e.GetAttribute("key")] = e;
 
 			foreach (var deviceType in DevicePriority)
 			{
-				var merged = new Channel[4];
-				double[] mergedInit = null;
-				bool any = false;
+				var found = new List<Layer>();
+				var seenKinds = new HashSet<string>();
 				foreach (var q in queue)
 				{
 					List<string> types;
 					if (!groupTypes.TryGetValue(effectViewport[q.Key], out types) || !types.Contains(deviceType)) continue;
 					XmlElement eff;
 					if (!effects.TryGetValue(q.Key, out eff)) continue;
-					any = true;
-					if (mergedInit == null) mergedInit = ReadInit(eff);
+					// A device with several headers (AddressableStrip 60..63) repeats the same effects
+					// per header ("StarSingleEff60", "StarSingleEff61"...): use the first header's only.
+					string kind = q.Key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+					if (!seenKinds.Add(kind)) continue;
+					var layer = new Layer { Channels = new Channel[4], Init = ReadInit(eff) };
+					var method = (XmlElement)eff.SelectSingleNode("viewportTransform/method");
+					layer.Shuffle = method != null && method.GetAttribute("key") == "shuffle";
 					foreach (XmlElement w in eff.SelectNodes("waveList/wave"))
 					{
 						var slotNode = (XmlElement)w.SelectSingleNode("bindToSlot/slot");
 						int slot = SlotIndex(slotNode == null ? null : slotNode.GetAttribute("key"));
-						if (slot >= 0) merged[slot] = new Channel(w, slot == 0);
+						if (slot >= 0) layer.Channels[slot] = new Channel(w, slot == 0);
 					}
+					found.Add(layer);
 				}
-				if (!any) continue;
-				channels = merged;
-				init = mergedInit ?? init;
+				if (found.Count == 0) continue;
+				layers = found.ToArray();
 				Source = deviceType;
 				return;
 			}
@@ -244,7 +289,7 @@ namespace AuraFxEngine
 			string type;
 			double min = 0, max = 1, tile = 1, freq = 0, phase = 0, start = 0, velocity = 0, length = 1, balance = 0;
 			double[] nodePhase, nodeValue;
-			bool isHue;
+			bool isHue, randomPhase;
 
 			Channel() { }
 
@@ -258,6 +303,7 @@ namespace AuraFxEngine
 				tile = Num(w, "tile", 1);
 				freq = Num(w, "freq", 0);
 				phase = Num(w, "phase", 0);
+				randomPhase = string.Equals(Text(w, "phase"), "Random", StringComparison.OrdinalIgnoreCase);
 				start = Num(w, "start", 0);
 				velocity = Num(w, "velocity", 0);
 				balance = Num(w, "balance", 0);
@@ -273,19 +319,22 @@ namespace AuraFxEngine
 				}
 			}
 
-			public bool Animated { get { return freq != 0 || velocity != 0 || type == "RandomWave"; } }
+			public bool Animated { get { return freq != 0 || (velocity != 0 && tile != 0) || type == "RandomWave"; } }
 
 			public static Channel Custom(string type, double freq, double[] phases, double[] values, bool hue)
 			{
 				return new Channel { type = type, freq = freq, nodePhase = phases, nodeValue = values, isHue = hue, length = 16 };
 			}
 
-			// x: 0..1 along the device; t: seconds.
-			public double Value(double x, double t)
+			// x: 0..1 along the device; t: seconds; rnd: this LED's random number (0..1).
+			public double Value(double x, double t, double rnd)
 			{
 				// Position term: tile copies of the pattern along the device, offset by start/velocity
 				// (start and velocity in device lengths, a best guess), scrolling at freq per second.
-				double u = phase + tile * (x - start / length) - freq * t - velocity * t / length;
+				// With tile 0 the pattern is flat along the device, so scrolling it (velocity) changes
+				// nothing; only freq animates it (Starry Night: tile 0, freq 0.15, ~7 s per twinkle).
+				double u = (randomPhase ? rnd : phase) + tile * (x - start / length) - freq * t
+					- (tile != 0 ? velocity * t / length : 0);
 				u -= Math.Floor(u);
 				double s = Shape(u);
 				if (nodeValue != null && (type == "ShortPathLinearWave" || type.StartsWith("Custom") || type.StartsWith("Symmetric")))
