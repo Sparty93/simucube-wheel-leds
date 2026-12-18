@@ -48,6 +48,21 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 	const int IdleFrameMs = 66;     // ~15 updates/s when no game is running
 	string lastUid;                 // the wheel we last drove (a different one attached = a swap)
 	string restartedFor;            // the new wheel we already restarted Tuner for (once per swap)
+	const int NoWheelMs = 15000;    // no wheel for this long, then one appears = plugged in (not a slow start)
+	const int TunerFreshMs = 90000; // Tuner younger than this sets a wheel up fresh: no restart needed
+
+	// How long Simucube Tuner has been running (ms); 0 if it isn't (or can't be read).
+	static long TunerRunningFor()
+	{
+		long best = 0;
+		foreach (var p in System.Diagnostics.Process.GetProcessesByName("sc-tuner"))
+		{
+			try { long ms = (long)(DateTime.Now - p.StartTime).TotalMilliseconds; if (ms > best) best = ms; }
+			catch (Exception) { }
+			p.Dispose();
+		}
+		return best;
+	}
 	volatile bool onTrack;          // in the car: never restart Tuner then
 
 	// Closes and restarts Simucube Tuner (in the tray, as it starts with Windows). It holds the wheel's LED
@@ -246,7 +261,7 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 		var leds = new Rgb[0];
 		var last = new Rgb[0];
 		bool sentOnce = false;
-		long nextConnect = 0, nextAuraCheck = 0, nextWheelCheck = 0, seenSince = 0;
+		long nextConnect = 0, nextAuraCheck = 0, nextWheelCheck = 0, seenSince = 0, noWheelSince = 0;
 		int wheelMismatches = 0;
 		while (running)
 		{
@@ -260,7 +275,11 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 					{
 						// Opening a wheel while Tuner is still setting it up (just after a swap) has jammed
 						// Tuner's LED link, so only open one that has been attached for SettleMs.
-						if (device.AttachedProduct() == null) { seenSince = 0; device.SetStatus("no supported wheel attached"); }
+						if (device.AttachedProduct() == null)
+						{
+							seenSince = 0; device.SetStatus("no supported wheel attached");
+							if (noWheelSince == 0) noWheelSince = now;
+						}
 						else if (seenSince == 0)
 						{
 							seenSince = now; device.SetStatus("wheel attached, waiting for it to settle");
@@ -268,11 +287,19 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 							// time until Simucube Tuner was restarted (seen repeatedly). So restart Tuner first,
 							// unless you're in the car, and let the wheel settle from then.
 							string uid = device.AttachedUid();
+							bool swapped = lastUid != null && uid != null && uid != lastUid;
+							// Also a wheel plugged in after the plugin started with none attached: no wheel to
+							// compare with, but the same jam (Savu Pro plugged in after SimHub started, 2026-12-18).
+							// Not when Tuner has only just started (sign-in, or Tuner restarted): it sets the wheel
+							// up fresh then, and the base takes a few seconds to show it anyway (NoWheelMs).
+							bool pluggedIn = lastUid == null && uid != null && noWheelSince != 0 && now - noWheelSince >= NoWheelMs
+								&& TunerRunningFor() >= TunerFreshMs;
+							noWheelSince = 0;
 							// Once per new wheel: the restart itself detaches the wheel for a moment, and lastUid only
 							// changes when we connect, so without this every reattach counted as a new swap and
 							// restarted Tuner again, about once a minute, before the wheel could ever connect
 							// (Tuner 3.2.3, 2026-12-18).
-							if (lastUid != null && uid != null && uid != lastUid && uid != restartedFor)
+							if ((swapped || pluggedIn) && uid != restartedFor)
 							{
 								restartedFor = uid;
 								if (onTrack) lastError = DateTime.Now.ToString("HH:mm:ss ") + "wheel swapped while in the car: Tuner not restarted";

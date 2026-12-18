@@ -103,7 +103,11 @@ Not built yet. SimHub plugins can add a WPF page (`IWPFSettingsV2`) and persist 
 - Opening a wheel right after it attaches (Tuner still setting it up) can jam Tuner's LED link: the
   plugin waits 20 s (`SettleMs`) before taking the LEDs.
 - After a wheel swap the old SC-API handle keeps accepting updates for the old wheel; the plugin checks
-  the attached uid every 10 s and reopens on two mismatches, then restarts Tuner once.
+  the attached uid every 10 s and reopens on two mismatches, then restarts Tuner once. Tuner is restarted
+  once per new wheel (`restartedFor`), never again until a wheel connects: the restart itself detaches
+  the wheel, and counting that as another swap looped every minute (2026-12-18). A wheel plugged in after
+  the plugin started with none attached jams the same way, so it also gets one restart, unless Tuner
+  started less than 90 s ago (it sets the wheel up fresh then, e.g. at sign-in).
 - If the LEDs freeze on one frame and even `ScapLedTest` can't change them, Simucube Tuner's link is
   stuck: restarting Tuner fixes it.
 - iRacing's live shift-light RPMs (`PlayerCarSLFirstRPM`, `SLLastRPM`, `SLBlinkRPM`, `SLShiftRPM` in the
