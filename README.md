@@ -48,7 +48,7 @@ Made and tested with **iRacing**; other games get SimHub's generic RPM and redli
 
 ## Check it works
 
-- About 20 seconds after SimHub starts (the plugin waits for Simucube Tuner to finish setting up the
+- About 20 seconds after SimHub starts, or about 30 seconds after a wheel swap (the plugin waits for Simucube Tuner to finish setting up the
   wheel), the wheel lights up.
 - In SimHub, **Available properties**, search `SavuLedsPlugin`: `SavuLedsPlugin.Status` reads
   `connected: savu_pro (...)` or `connected: valo_gt-23 (...)`. `SavuLedsPlugin.LastError` shows
@@ -109,14 +109,30 @@ If you make something others might like (a nice effect, another wheel), a pull r
 
 ## Good to know
 
-- **Swapping wheels**: the plugin notices and reconnects by itself. After a swap it restarts
-  Simucube Tuner once (only when you're not on track), because Tuner's LED link to the new wheel
-  otherwise tends to freeze.
-- **LEDs frozen on one frame**: quit Simucube Tuner (tray > Exit) and start it again.
+- **Swapping wheels**: nothing to do, the plugin handles it. Expect the new wheel's LEDs about
+  30 seconds after you put it on. What happens:
+  1. The plugin sees a different wheel on the base.
+  2. It restarts Simucube Tuner once, in the tray. Without that, Tuner's LED link to the new wheel
+     freezes and the LEDs stay dark or stuck.
+  3. It waits 20 seconds for Tuner to set the wheel up (taking the LEDs sooner can freeze the link too),
+     then connects. `SavuLedsPlugin.Status` shows each step:
+     `wheel swapped: restarted Simucube Tuner, waiting for it to settle`, then `connected: ...`.
+
+  Tuner is restarted only once per wheel change. The restart makes the wheel drop out for a moment,
+  and that isn't counted as another swap. It's never restarted while you're in the car: the status
+  then says `wheel swapped while in the car: Tuner not restarted`; get out of the car and swap again,
+  or restart Tuner yourself.
+- **Plugging a wheel in after SimHub started without one** is treated like a swap: one Tuner
+  restart, then the 20-second wait. Except when Tuner itself started less than 90 seconds ago (for
+  example at Windows sign-in): Tuner sets the wheel up fresh then, so no restart is needed.
+- **LEDs frozen on one frame anyway**: quit Simucube Tuner (tray > Exit) and start it again. The
+  plugin reconnects by itself.
 - **Don't also add the wheel as a SimHub LED device** (Settings > Devices): two programs driving
   the same LEDs fight each other.
 - **Idle glow**: an animated lime/cyan wave. If ASUS Armoury Crate is installed, the wheel mirrors
-  your Aura lighting effect instead.
+  your Aura lighting effect instead. Layered Aura effects are mirrored layer by layer (in Starry
+  Night, each LED twinkles on its own over the background), and dim Aura colours are lifted a little
+  so they still show on the wheel's LEDs.
 - **Updating**: download again and repeat steps 2–5.
 - **Uninstalling**: close SimHub and delete `SavuLeds.Plugin.dll` from SimHub's folder.
 
