@@ -47,6 +47,7 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 	const int SettleMs = 20000;     // a wheel must be attached this long before we take its LEDs
 	const int IdleFrameMs = 66;     // ~15 updates/s when no game is running
 	string lastUid;                 // the wheel we last drove (a different one attached = a swap)
+	string restartedFor;            // the new wheel we already restarted Tuner for (once per swap)
 	volatile bool onTrack;          // in the car: never restart Tuner then
 
 	// Closes and restarts Simucube Tuner (in the tray, as it starts with Windows). It holds the wheel's LED
@@ -267,8 +268,13 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 							// time until Simucube Tuner was restarted (seen repeatedly). So restart Tuner first,
 							// unless you're in the car, and let the wheel settle from then.
 							string uid = device.AttachedUid();
-							if (lastUid != null && uid != null && uid != lastUid)
+							// Once per new wheel: the restart itself detaches the wheel for a moment, and lastUid only
+							// changes when we connect, so without this every reattach counted as a new swap and
+							// restarted Tuner again, about once a minute, before the wheel could ever connect
+							// (Tuner 3.2.3, 2026-12-18).
+							if (lastUid != null && uid != null && uid != lastUid && uid != restartedFor)
 							{
+								restartedFor = uid;
 								if (onTrack) lastError = DateTime.Now.ToString("HH:mm:ss ") + "wheel swapped while in the car: Tuner not restarted";
 								else { RestartTuner(); seenSince = Environment.TickCount; device.SetStatus("wheel swapped: restarted Simucube Tuner, waiting for it to settle"); }
 							}
@@ -279,6 +285,7 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 							layout = WheelLayout.ForProduct(device.ProductId);
 							layoutName = layout.Name;
 							lastUid = device.Uid;
+							restartedFor = null;   // connected: the next swap (even back to this wheel) restarts again
 							nextWheelCheck = Environment.TickCount + WheelCheckMs;
 							leds = new Rgb[layout.LedCount];
 							last = new Rgb[layout.LedCount];
