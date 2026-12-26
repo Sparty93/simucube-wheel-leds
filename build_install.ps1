@@ -16,12 +16,16 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $common = 'SavuRenderer.cs', 'ScapDevice.cs', 'AsusAura.cs' | ForEach-Object { Join-Path $src $_ }
 
 & $csc /nologo /optimize+ /target:library "/reference:$SimHub\SimHub.Plugins.dll" "/reference:$SimHub\GameReaderCommon.dll" `
-	"/out:$out\SavuLeds.Plugin.dll" @common (Join-Path $src 'SavuLedsPlugin.cs') (Join-Path $src 'CarData.cs') (Join-Path $src 'RevPattern.cs')
+	"/out:$out\SavuLeds.Plugin.dll" @common (Join-Path $src 'TunerGuard.cs') (Join-Path $src 'SavuLedsPlugin.cs') (Join-Path $src 'CarData.cs') (Join-Path $src 'RevPattern.cs')
 if ($LASTEXITCODE) { throw 'Plugin build failed.' }
 & $csc /nologo /optimize+ /platform:x86 "/out:$out\SavuDemo.exe" @common (Join-Path $src 'SavuDemo.cs')
 if ($LASTEXITCODE) { throw 'Demo build failed.' }
 "Built: $out\SavuLeds.Plugin.dll"
 
+if (!$BuildOnly -or $Demo) {
+	$simulators = @('iRacingSim64DX11','iRacingSim64DX11_dev','AssettoCorsaEVO','acr','AMS2','AMS2AVX','Le Mans Ultimate','LeMansUltimate','rFactor2','acs','acs_x86','AC2-Win64-Shipping','FlightSimulator','FlightSimulator2024')
+	if (Get-Process -ErrorAction Stop | Where-Object { $_.ProcessName -in $simulators }) { throw 'Exit the simulator first.' }
+}
 if ($Demo) {
 	if (Get-Process SimHubWPF -ErrorAction SilentlyContinue) { throw 'Close SimHub first (tray icon > Exit): it holds the wheel LEDs.' }
 	Push-Location $SimHub   # the demo loads SimHub's scap_wrapper.dll from here

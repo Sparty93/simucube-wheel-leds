@@ -63,24 +63,59 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 		}
 		return best;
 	}
-	volatile bool onTrack;          // in the car: never restart Tuner then
+	readonly TunerGuard tunerGuard = new TunerGuard();
 
-	// Closes and restarts Simucube Tuner (in the tray, as it starts with Windows). It holds the wheel's LED
-	// link; after a wheel swap that link jams until Tuner restarts.
-	void RestartTuner()
+	bool CanRestartTuner()
+	{
+		return running && tunerGuard.Allows(System.Diagnostics.Stopwatch.GetTimestamp(), TunerGuard.SimulatorOpen) && running;
+	}
+
+	// Abort a blocked attempt, never queue a restart for later. Only touch our own session.
+	bool RestartTuner()
 	{
 		const string exe = @"C:\Program Files\SimucubeTuner\sc-tuner.exe";
 		try
 		{
-			foreach (var p in System.Diagnostics.Process.GetProcessesByName("sc-tuner"))
+			if (!System.IO.File.Exists(exe)) throw new InvalidOperationException("Tuner executable missing");
+			int session;
+			using (var host = System.Diagnostics.Process.GetCurrentProcess()) session = host.SessionId;
+			var tuners = System.Diagnostics.Process.GetProcessesByName("sc-tuner");
+			try
 			{
-				try { p.CloseMainWindow(); if (!p.WaitForExit(3000)) p.Kill(); p.WaitForExit(3000); } catch (Exception) { }
-				p.Dispose();
+				foreach (var p in tuners)
+				{
+					if (p.SessionId != session) continue;
+					if (!CanRestartTuner()) return BlockRestart();
+					p.CloseMainWindow();
+					if (!p.WaitForExit(3000))
+					{
+						if (!CanRestartTuner()) return BlockRestart();
+						p.Kill();
+						if (!p.WaitForExit(3000)) throw new TimeoutException("Tuner still running");
+					}
+				}
 			}
-			if (System.IO.File.Exists(exe)) System.Diagnostics.Process.Start(exe, "--tray");
+			finally { foreach (var p in tuners) p.Dispose(); }
+			if (!CanRestartTuner()) return BlockRestart();
+			using (var child = System.Diagnostics.Process.Start(exe, "--tray"))
+				if (child == null) throw new InvalidOperationException("Tuner did not start");
 			lastError = DateTime.Now.ToString("HH:mm:ss ") + "wheel swapped: restarted Simucube Tuner";
+			return true;
 		}
-		catch (Exception e) { lastError = DateTime.Now.ToString("HH:mm:ss ") + "Tuner restart failed: " + e.Message; }
+		catch (Exception e)
+		{
+			lastError = DateTime.Now.ToString("HH:mm:ss ") + "Tuner restart failed: " + e.Message;
+			device.SetStatus("Tuner restart failed: see LastError");
+			return false;
+		}
+	}
+
+	bool BlockRestart()
+	{
+		const string reason = "Tuner restart blocked: game active or idle state unconfirmed";
+		lastError = DateTime.Now.ToString("HH:mm:ss ") + reason;
+		device.SetStatus(reason);
+		return false;
 	}
 
 	string carRaw;
@@ -107,7 +142,7 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 	public void DataUpdate(PluginManager pm, ref GameData data)
 	{
 		var s = new GameState { GameRunning = data.GameRunning };
-		onTrack = data.GameRunning && On(pm, "DataCorePlugin.GameRawData.Telemetry.IsOnTrack");
+		tunerGuard.Observe(s.GameRunning, System.Diagnostics.Stopwatch.GetTimestamp());
 		if (s.GameRunning)
 		{
 			if (Environment.TickCount - nextCarCheck >= 0) { nextCarCheck = Environment.TickCount + 500; cars.Update(pm); }
@@ -285,7 +320,7 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 							seenSince = now; device.SetStatus("wheel attached, waiting for it to settle");
 							// A different wheel than last time (a swap): the new wheel's LEDs have locked up every
 							// time until Simucube Tuner was restarted (seen repeatedly). So restart Tuner first,
-							// unless you're in the car, and let the wheel settle from then.
+							// only with confirmed idle state, and let the wheel settle from then.
 							string uid = device.AttachedUid();
 							bool swapped = lastUid != null && uid != null && uid != lastUid;
 							// Also a wheel plugged in after the plugin started with none attached: no wheel to
@@ -302,8 +337,7 @@ public class SavuLedsPlugin : IPlugin, IDataPlugin
 							if ((swapped || pluggedIn) && uid != restartedFor)
 							{
 								restartedFor = uid;
-								if (onTrack) lastError = DateTime.Now.ToString("HH:mm:ss ") + "wheel swapped while in the car: Tuner not restarted";
-								else { RestartTuner(); seenSince = Environment.TickCount; device.SetStatus("wheel swapped: restarted Simucube Tuner, waiting for it to settle"); }
+								if (RestartTuner()) { seenSince = Environment.TickCount; device.SetStatus("wheel swapped: restarted Simucube Tuner, waiting for it to settle"); }
 							}
 						}
 						else if (now - seenSince >= SettleMs && device.Connect())

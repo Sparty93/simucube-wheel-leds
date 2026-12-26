@@ -118,10 +118,14 @@ If you make something others might like (a nice effect, another wheel), a pull r
      then connects. `SavuLedsPlugin.Status` shows each step:
      `wheel swapped: restarted Simucube Tuner, waiting for it to settle`, then `connected: ...`.
 
-  Tuner is restarted only once per wheel change. The restart makes the wheel drop out for a moment,
-  and that isn't counted as another swap. It's never restarted while you're in the car: the status
-  then says `wheel swapped while in the car: Tuner not restarted`; get out of the car and swap again,
-  or restart Tuner yourself.
+  The plugin attempts a restart once per wheel change, in the current Windows session.
+  Swap wheels with the simulator closed. The plugin checks for a fresh idle report from
+  SimHub and checks the Windows process list before requesting a close, forcing a stop
+  or launching Tuner. An open simulator blocks the restart even in menus or when
+  on-track telemetry disappears. See `src/TunerGuard.cs` for the process names checked.
+  If SimHub data is stale or the process check fails, `SavuLedsPlugin.LastError` reports
+  a blocked restart. Nothing is queued. If the LEDs stay frozen, exit the game and
+  restart Tuner manually. Run `tests\TestGuard.ps1` for the offline checks.
 - **Plugging a wheel in after SimHub started without one** is treated like a swap: one Tuner
   restart, then the 20-second wait. Except when Tuner itself started less than 90 seconds ago (for
   example at Windows sign-in): Tuner sets the wheel up fresh then, so no restart is needed.

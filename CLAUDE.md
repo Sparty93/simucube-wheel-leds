@@ -22,13 +22,14 @@ does from a user's point of view; this file is about changing it.
   `GameState` snapshot; a background thread (`WorkerLoop`) renders and sends.
 - **Only send when a colour changed**, and at most ~30 updates/s in game (~15/s idle): the wheel link
   is wireless.
-- **Don't restart Simucube Tuner while the user is on track** (`onTrack` guard).
+- **Keep Tuner running throughout a simulator session.** `TunerGuard` requires a fresh idle report and a clear process check at each action. Run `tests\TestGuard.ps1` before installing.
 
 ## Layout
 
 | File | Role |
 |---|---|
 | `src/SavuLedsPlugin.cs` | SimHub entry point (`IPlugin`, `IDataPlugin`). `Init` publishes properties and starts the worker; `DataUpdate` reads SimHub properties into a `GameState`; `WorkerLoop` connects, waits for the wheel to settle, renders and sends; wheel-swap detection and Tuner restart. |
+| `src/TunerGuard.cs` | Gates Tuner restarts using the last SimHub idle sample and a fresh process check. Offline tests live in `tests/TestTunerGuard.cs`. |
 | `src/SavuRenderer.cs` | `GameState` (what the renderer needs), `WheelLayout` (which LED index does what, per wheel), `WheelRenderer` (game state -> one colour per LED: rev lights, flags, spotter, pit, start-up, idle). **Most visual changes happen here.** |
 | `src/ScapDevice.cs` | P/Invoke to `scap_wrapper.dll`: enumerate devices, open the first supported product id, update/release LEDs, connection checks. |
 | `src/CarData.cs` | Per-car shift points: iRacing session info, then an optional data-provider folder (`C:\ProgramData\SimucubeWheelLeds\cardata`, see `DATA-PROVIDERS.md`). `IracingLive()` reads iRacing's live per-gear shift lights. |
@@ -46,6 +47,7 @@ Data flow: SimHub `DataUpdate` (~60 Hz) -> `GameState` snapshot (volatile field)
 ## Build and test
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File .\tests\TestGuard.ps1        # offline restart safety checks
 powershell -ExecutionPolicy Bypass -File .\build_install.ps1 -BuildOnly   # compile only: always run after a change
 powershell -ExecutionPolicy Bypass -File .\build_install.ps1 -Demo        # see it on the wheel (SimHub closed)
 powershell -ExecutionPolicy Bypass -File .\build_install.ps1              # install (SimHub closed)
@@ -103,7 +105,7 @@ Not built yet. SimHub plugins can add a WPF page (`IWPFSettingsV2`) and persist 
 - Opening a wheel right after it attaches (Tuner still setting it up) can jam Tuner's LED link: the
   plugin waits 20 s (`SettleMs`) before taking the LEDs.
 - After a wheel swap the old SC-API handle keeps accepting updates for the old wheel; the plugin checks
-  the attached uid every 10 s and reopens on two mismatches, then restarts Tuner once. Tuner is restarted
+  the attached uid every 10 s and reopens on two mismatches, then requests a guarded restart. Tuner is restarted
   once per new wheel (`restartedFor`), never again until a wheel connects: the restart itself detaches
   the wheel, and counting that as another swap looped every minute (2026-12-18). A wheel plugged in after
   the plugin started with none attached jams the same way, so it also gets one restart, unless Tuner
